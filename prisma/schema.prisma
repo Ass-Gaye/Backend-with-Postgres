@@ -1,0 +1,74 @@
+// Minimal Prisma schema
+
+
+//npx prisma format
+//npx prisma validate
+//npx prisma migrate dev
+//npx prisma generate
+
+
+
+// the command npx prisma generate -> generates the Prisma Client based on the schema defined in this file.
+// The Prisma Client is a type-safe database client that allows you to interact with your database using JavaScript or TypeScript.
+// By running this command, you will be able to use the generated Prisma Client in your application
+// to perform database operations such as querying, creating, updating, and deleting records.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int             @id @default(autoincrement())
+  name      String
+  email     String          @unique
+  password  String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  watchlist WatchlistItem[]
+  movies    Movie[]
+}
+
+model Movie {
+  id          Int             @id @default(autoincrement())
+  title       String
+  description String
+  releaseYear Int
+  genres      String[]        @default([])
+  director    String
+  rating      Float
+  overview    String?
+  posterUrl   String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  watchlisted WatchlistItem[]
+  createdById Int
+  createdBy   User            @relation(fields: [createdById], references: [id])
+}
+
+model WatchlistItem {
+  id        Int             @id @default(autoincrement())
+  user      User            @relation(fields: [userId], references: [id]) // Define relation to User model
+  userId    Int
+  movie     Movie           @relation(fields: [movieId], references: [id]) // Define relation to Movie model 
+  movieId   Int
+  status    WatchlistStatus @default(PLANNED) // Use the WatchlistStatus enum with a default value of PLANNED
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([userId, movieId])
+}
+
+// Define the WatchlistStatus enum
+// an enum is a special type in Prisma that allows you to define a set of named values.
+// In this case, we define an enum called WatchlistStatus with three possible values:
+// TO_WATCH, WATCHING, and WATCHED. This enum will be used to represent the status of a movie in a user's watchlist.
+enum WatchlistStatus {
+  PLANNED
+  TO_WATCH
+  WATCHING
+  WATCHED
+}
